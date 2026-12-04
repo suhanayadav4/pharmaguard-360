@@ -13,8 +13,8 @@ PharmaGuard 360 is built as a **Modular Monolith**. It unites domain modules int
 ```mermaid
 graph TD
     Client["React.js Frontend (Tailwind CSS, Axios, Recharts)"]
-    API_Gateway["Spring Boot REST API Layer (/api/v1/*)"]
-    Sec_Filter["Spring Security 6 (JWT Filter & Tenant Context)"]
+    API_Gateway["Fastify REST API Layer (/api/v1/*)"]
+    Sec_Filter["JWT Authentication & Tenant Context"]
 
     subgraph Core_Engine ["PharmaGuard 360 Core Backend Modules"]
         Auth_Mod["Auth & User Directory"]
@@ -29,7 +29,7 @@ graph TD
     end
 
     subgraph Data_Layer ["Persistence & External Services"]
-        PG_DB[("PostgreSQL Database (Flyway Migrations)")]
+        PG_DB[("PostgreSQL Database (Versioned SQL Migrations)")]
         Gemini_API["Google Gemini API (Document & Copilot Processing)"]
         Audit_Store[("Immutable Audit Trail (audit_logs)")]
     end
@@ -43,7 +43,7 @@ graph TD
     Sales_Engine -->|Authorizes Stock Deduction| Inv_Mod
 
     Copilot_Mod -->|Sanitized Structured Queries| Gemini_API
-    Core_Engine -->|Spring Data JPA / HikariCP| PG_DB
+    Core_Engine -->|node-postgres connection pool| PG_DB
     Core_Engine -->|Captures Audit Events| Audit_Store
 ```
 

@@ -23,22 +23,22 @@ Unlike traditional pharmacy billing or POS software, PharmaGuard 360 focuses on:
 ## 2. Technology Stack
 
 ### Backend
-- **Language:** Java 17 LTS
-- **Framework:** Spring Boot 3.4.x (Spring Web, Spring Data JPA, Spring Security 6)
-- **Database:** PostgreSQL (with dual-profile support for in-memory H2 development/testing)
-- **Database Migrations:** Flyway
-- **API Documentation:** OpenAPI 3 / Swagger UI (`springdoc-openapi`)
-- **Build System:** Maven 3.9+ / Maven Wrapper
+- **Runtime & Language:** Node.js 20+ / TypeScript
+- **Framework:** Fastify 5
+- **Database:** PostgreSQL
+- **Data Access:** `pg` (node-postgres)
+- **Authentication:** JWT and bcrypt
+- **Database Migrations:** Node runner using the existing versioned SQL migrations
+- **API Documentation:** OpenAPI 3 / Swagger UI
 
-### Frontend (Planned)
+### Frontend
 - **Framework:** React.js + Vite
 - **Styling:** Tailwind CSS + Lucide Icons
 - **State & HTTP:** Axios, Context API / TanStack Query
 - **Visualizations:** Recharts
 
-### AI & Services (Planned)
-- **LLM:** Google Gemini API (Structured Document Extraction & Natural Language Copilot)
-- **Document Processing:** Apache PDFBox & OCR
+### AI & Services
+- **Copilot:** Local, read-only operational summaries
 
 ---
 
@@ -47,10 +47,10 @@ Unlike traditional pharmacy billing or POS software, PharmaGuard 360 focuses on:
 ```text
 PharmaGuard/
 │
-├── backend/                       # Spring Boot 3.x modular monolithic backend
-│   ├── src/main/java/             # Domain-driven backend modules
-│   ├── src/main/resources/        # Configurations and Flyway SQL migrations
-│   └── pom.xml                    # Maven dependencies and build plugins
+├── backend/                       # Fastify / TypeScript API
+│   ├── src/node/                  # API, routes, and PostgreSQL migration runner
+│   ├── src/main/resources/        # Versioned SQL migration history
+│   └── package.json               # Node dependencies and scripts
 │
 ├── frontend/                      # React.js application
 │
@@ -71,13 +71,13 @@ PharmaGuard/
 
 PharmaGuard 360 is engineered systematically across 8 distinct phases:
 
-1. **Part 1:** Architectural Foundation, Maven/Spring Boot 3 Baseline, Core Common Infrastructure, Exception Handling, Auditing, Profiles, OpenAPI/Swagger & Health Verification. *(Executed)*
-2. **Part 2:** Multi-Tenant Pharmacy Management, User Directory & Spring Security 6 with JWT and RBAC.
+1. **Part 1:** Architectural foundation, API contracts, error handling, auditing, OpenAPI/Swagger & health verification. *(Executed)*
+2. **Part 2:** Multi-Tenant Pharmacy Management, User Directory & JWT/RBAC.
 3. **Part 3:** Master Medicine Catalogue, Regulatory Status Registry & Identity Resolution Engine (Fuzzy Matching & Deduplication).
 4. **Part 4:** Smart Inventory Management, Batch-Level Traceability, Supplier Management & Immutable Stock Movement Ledger.
 5. **Part 5:** DrugTrace (Medicine Recall & Hard Backend Sales Blocking) & RxCheck (Prescription Compliance & H1 Register).
 6. **Part 6:** Inventory Truth Engine (Reconciliation & Discrepancies), Expiry/Financial Risk Intelligence & Demand/Reorder Analytics.
-7. **Part 7:** Multi-Pharmacy Collaborative Network (Stock Transfer Workflow), Storage Temperature Monitoring & Gemini AI Operational Copilot.
+7. **Part 7:** Multi-Pharmacy Collaborative Network, Storage Temperature Monitoring & local operational Copilot.
 8. **Part 8:** React Frontend UI, End-to-End System Integration, Security/Concurrency Testing & Final Viva/Project Documentation.
 
 For complete execution records, architectural decisions, and testing guides, see:
@@ -88,26 +88,29 @@ For complete execution records, architectural decisions, and testing guides, see
 ## 5. Quick Start (Backend)
 
 ### Prerequisites
-- **Java 17 JDK** (`java -version`)
-- **Maven 3.9+** or use the included Maven wrapper (`./mvnw`)
+- **Node.js 20+** (`node --version`)
+- **PostgreSQL 15+**
 
 ### Running the Application
 
 ```bash
-# Navigate to backend
-cd backend
+# Copy backend/.env.example to backend/.env and set DATABASE_URL and JWT_SECRET.
 
-# Run with Development Profile (H2 in-memory mode, zero DB setup required for immediate run)
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# Install dependencies from the repository root
+npm --prefix backend install
 
-# Or package and execute
-mvn clean package
-java -jar target/pharmaguard-backend-1.0.0.jar --spring.profiles.active=dev
+# Apply the existing versioned PostgreSQL migrations
+npm --prefix backend run migrate
+
+# Start the API
+npm --prefix backend run dev
 ```
+
+On the first visit, use **Set up your pharmacy** to create a pharmacy administrator account. Later visits can use **Sign in**. A new database has no inventory batches; add medicines and stock before expecting inventory rows.
 
 ### Interactive API Documentation (Swagger)
 Once started, visit:
-- **Swagger UI:** [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
-- **OpenAPI JSON:** [http://localhost:8081/v3/api-docs](http://localhost:8081/v3/api-docs)
-- **Health Check:** [http://localhost:8081/api/v1/health](http://localhost:8081/api/v1/health)
-- **System Status:** [http://localhost:8081/api/v1/system/status](http://localhost:8081/api/v1/system/status)
+- **Swagger UI:** [http://localhost:3001/swagger-ui.html](http://localhost:3001/swagger-ui.html)
+- **OpenAPI JSON:** [http://localhost:3001/v3/api-docs](http://localhost:3001/v3/api-docs)
+- **Health Check:** [http://localhost:3001/api/v1/health](http://localhost:3001/api/v1/health)
+- **System Status:** [http://localhost:3001/api/v1/system/status](http://localhost:3001/api/v1/system/status)

@@ -1,8 +1,8 @@
 # PharmaGuard 360 — Database Schema & Data Dictionary
 
 > **Primary Database:** PostgreSQL 15+  
-> **Development / In-Memory Database:** H2 (PostgreSQL Compatibility Mode)  
-> **Migration Engine:** Flyway  
+> **Development Database:** PostgreSQL
+> **Migration Engine:** Node.js runner applying the existing versioned SQL migrations
 > **Baseline Version:** `V1__init_system_schema.sql`  
 
 ---
@@ -18,7 +18,7 @@
 
 ## 2. Baseline Schema (Flyway V1 Migration)
 
-The initial migration (`V1__init_system_schema.sql`) provisions platform metadata and core audit logging.
+The initial migration (`V1__init_system_schema.sql`) provisions platform metadata and core audit logging. The Node.js migration runner preserves the existing `flyway_schema_history` and skips versions already recorded as successful.
 
 ### 2.1 Table: `system_metadata`
 Stores system configuration, platform health telemetry, and release information.

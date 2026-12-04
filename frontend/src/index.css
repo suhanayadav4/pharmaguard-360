@@ -1,0 +1,78 @@
+:root {
+  font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+  color: #17243b;
+  background: #f5f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --ink: #17243b;
+  --muted: #78869b;
+  --line: #e8edf4;
+  --surface: #ffffff;
+  --canvas: #f5f7fb;
+  --navy: #101b31;
+  --navy-soft: #1a2a46;
+  --blue: #4778e8;
+  --blue-soft: #edf3ff;
+  --mint: #26b99a;
+  --mint-soft: #e7f8f3;
+  --amber: #edae4b;
+  --amber-soft: #fff6e8;
+  --rose: #e36a75;
+  --rose-soft: #fff0f1;
+  --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  --shadow-card: 0 12px 32px rgba(29, 49, 82, 0.055);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--canvas);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(71, 120, 232, 0.25);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: #dce8ff;
+  color: #183c8f;
+}

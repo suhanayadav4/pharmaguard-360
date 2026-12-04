@@ -1,9 +1,10 @@
 # PharmaGuard 360 — REST API Specification & Developer Guide
 
-> **Base URL:** `http://localhost:8081/api/v1`  
+> **Base URL:** `http://localhost:3001/api/v1`
 > **API Version:** 1.0.0  
 > **Default Encoding:** UTF-8  
 > **Content-Type:** `application/json`  
+> **Backend:** Node.js / TypeScript with Fastify
 
 ---
 
@@ -70,12 +71,20 @@ Authorization: Bearer <JWT_ACCESS_TOKEN>
 Content-Type: application/json
 ```
 
+### First-run pharmacy setup
+
+Use the public setup endpoint to create a pharmacy and its administrator account in one transaction. The response includes a JWT used for protected endpoints.
+
+* **Endpoint:** `POST /api/v1/auth/setup`
+* **Request:** `fullName`, `email`, `password` (at least 8 characters), `pharmacyName`, `licenseNumber`, `contactEmail`, `contactPhone`, `address`, `city`, `state`, and `postalCode`.
+* **Subsequent sign-in:** `POST /api/v1/auth/login` with `email` and `password`.
+
 ---
 
 ## 3. Implemented Endpoints (Part 1 Foundation)
 
 ### 3.1 Service Liveness Probe
-Checks if the Spring Boot application is running and accessible.
+Checks if the PharmaGuard API is running and accessible.
 
 * **Endpoint:** `GET /api/v1/health`
 * **Security:** Public
@@ -98,7 +107,7 @@ Checks if the Spring Boot application is running and accessible.
 ---
 
 ### 3.2 System Diagnostics & Telemetry
-Returns operational telemetry including JVM memory stats, active Spring profiles, uptime, and database connection details.
+Returns operational telemetry including Node.js memory stats, the active environment, uptime, and PostgreSQL connection details.
 
 * **Endpoint:** `GET /api/v1/system/status`
 * **Security:** Public (Can be restricted to `SYSTEM_ADMIN` in production)
@@ -110,7 +119,7 @@ Returns operational telemetry including JVM memory stats, active Spring profiles
   "data": {
     "applicationName": "pharmaguard-backend",
     "version": "1.0.0",
-    "javaVersion": "17.0.12 (Oracle Corporation)",
+    "nodeVersion": "v22.0.0",
     "activeProfiles": [
       "dev"
     ],
@@ -119,13 +128,14 @@ Returns operational telemetry including JVM memory stats, active Spring profiles
       "usedMb": 118,
       "freeMb": 138,
       "totalAllocatedMb": 256,
-      "maxAvailableMb": 4060
+      "maxAvailableMb": 16384
     },
     "database": {
       "status": "CONNECTED",
-      "productName": "H2",
-      "productVersion": "2.2.224 (2023-09-17)",
-      "driverName": "H2 JDBC Driver"
+      "productName": "PostgreSQL",
+      "productVersion": "PostgreSQL 16",
+      "databaseName": "pharmaguard",
+      "driverName": "node-postgres"
     },
     "timestamp": "2026-11-18T03:19:40.123Z"
   },
@@ -138,9 +148,9 @@ Returns operational telemetry including JVM memory stats, active Spring profiles
 
 ## 4. Interactive Swagger UI & OpenAPI Specification
 
-PharmaGuard 360 includes interactive Swagger documentation powered by SpringDoc OpenAPI 3.
+PharmaGuard 360 exposes interactive Swagger documentation and an OpenAPI 3 specification.
 
-* **Swagger UI Web Sandbox:** [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
-* **OpenAPI 3 Raw JSON Spec:** [http://localhost:8081/v3/api-docs](http://localhost:8081/v3/api-docs)
+* **Swagger UI Web Sandbox:** [http://localhost:3001/swagger-ui.html](http://localhost:3001/swagger-ui.html)
+* **OpenAPI 3 Raw JSON Spec:** [http://localhost:3001/v3/api-docs](http://localhost:3001/v3/api-docs)
 
 You can test endpoints, inspect schemas, and verify response formats directly from your browser.

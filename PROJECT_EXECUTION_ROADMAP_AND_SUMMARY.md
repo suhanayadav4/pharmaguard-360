@@ -6,11 +6,13 @@
 > **Core Domain:** Healthcare Technology, Pharmacy Risk Management & Regulatory Compliance  
 > **Target Audience:** Development Team, Project Evaluators, Viva Examiners, and External LLMs  
 
+> **Current implementation note:** The active API is implemented in Node.js/TypeScript with Fastify and PostgreSQL. The Java/Spring implementation details later in this execution ledger describe the original build history; the Java source tree and Maven build have been removed. The PostgreSQL schema and versioned SQL migrations are retained. The API's Copilot implementation is local and read-only.
+
 ---
 
 ## 1. Executive Summary & Vision
 
-**PharmaGuard 360** is an enterprise-grade pharmacy risk management and regulatory compliance platform engineered on a **Modular Monolithic Architecture** using **Java 17**, **Spring Boot 3.3.x**, **PostgreSQL**, and **React.js**.
+**PharmaGuard 360** is an enterprise-grade pharmacy risk management and regulatory compliance platform engineered on a **Modular Monolithic Architecture** using **Node.js/TypeScript**, **Fastify**, **PostgreSQL**, and **React.js**.
 
 Traditional pharmacy management tools operate reactively as basic billing and inventory counters. In contrast, **PharmaGuard 360** acts as a proactive risk mitigation system that identifies and halts compliance risks before they cause patient harm or regulatory penalties.
 
@@ -24,7 +26,7 @@ Traditional pharmacy management tools operate reactively as basic billing and in
 7. **Demand & Supply Intelligence:** Sales velocity tracking, lead time analysis, safety stock, and reorder point forecasting.
 8. **Multi-Pharmacy Network:** Controlled, privacy-preserving inter-pharmacy stock discovery and transfers.
 9. **Storage & Compliance Monitoring:** Cold-chain temperature logging, excursion alerts, and corrective action logging.
-10. **PharmaGuard AI Copilot:** Secure, Java-service-mediated natural language operational queries via Gemini API.
+10. **PharmaGuard AI Copilot:** Secure, read-only operational summaries computed within the Node.js API.
 
 ---
 

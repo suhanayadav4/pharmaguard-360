@@ -38,7 +38,7 @@ PharmaGuard 360 is a **Modular Monolithic** healthcare enterprise platform desig
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-PharmaGuard 360 operates as a self-contained modular web application. The backend is built in **Java 17** using **Spring Boot 3.3.x**, communicating via RESTful APIs with a **React.js** frontend. Data persistence is managed via **PostgreSQL** with **Flyway** schema migrations.
+PharmaGuard 360 operates as a self-contained modular web application. The backend is built in **Node.js/TypeScript** using **Fastify**, communicating via RESTful APIs with a **React.js** frontend. Data persistence is managed via **PostgreSQL** and the versioned SQL migration files.
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -46,7 +46,7 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 └──────────────────────────┬─────────────────────────────┘
                            │ HTTPS / REST (JSON)
 ┌──────────────────────────▼─────────────────────────────┐
-│                 Spring Boot 3.3.x Backend              │
+│                 Fastify / Node.js Backend              │
 │  ┌──────────────────────────────────────────────────┐  │
 │  │ Security & Tenant Filter (JWT + PharmacyContext) │  │
 │  ├──────────────────────────────────────────────────┤  │
@@ -54,13 +54,13 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 │  ├──────────────────────────────────────────────────┤  │
 │  │ Sales Eligibility Engine (Hard Backend Blocking) │  │
 │  ├──────────────────────────────────────────────────┤  │
-│  │ AI Integration Service (Gemini API Integration)  │  │
+│  │ Read-only Operational Copilot                     │  │
 │  └──────────────────────────────────────────────────┘  │
 └──────────────┬──────────────────────────┬──────────────┘
-               │ JDBC                     │ REST API
+               │ PostgreSQL driver        │ REST API
 ┌──────────────▼─────────────┐ ┌──────────▼──────────────┐
 │    PostgreSQL Database     │ │   Google Gemini API     │
-│ (Flyway Managed Migrations)│ │   (Document Analysis)   │
+│ (Versioned SQL Migrations) │ │ (Optional integrations) │
 └────────────────────────────┘ └─────────────────────────┘
 ```
 
@@ -131,7 +131,7 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 ### Module 10: PharmaGuard AI Copilot
 * **FR-COP-01 (Natural Language Inquiries):** Authorized users can query platform data using natural language (e.g., "Which batches of Amoxicillin expire next month?").
 * **FR-COP-02 (Permission Guardrail):** The Copilot service must enforce the user's role and pharmacy tenant boundaries before dispatching any queries.
-* **FR-COP-03 (Deterministic Backend Execution):** The AI model must NOT be granted direct SQL write access. The Java service executes verified queries and uses Gemini to synthesize user explanations.
+* **FR-COP-03 (Deterministic Backend Execution):** The AI model must NOT be granted direct SQL write access. The Node.js service executes verified queries and uses Gemini to synthesize user explanations.
 
 ---
 
@@ -140,16 +140,16 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 ### 4.1 Security & Data Isolation
 * **NFR-SEC-01:** All passwords must be hashed using BCrypt with a minimum cost factor of 12.
 * **NFR-SEC-02:** All endpoints must be secured using stateless JSON Web Tokens (JWT) with RSA or HMAC-SHA256 signatures.
-* **NFR-SEC-03 (Tenant Isolation):** Every database query involving inventory, sales, prescriptions, or patients must filter strictly by `pharmacy_id`. Cross-pharmacy access attempts must throw `PharmacyIsolationException` and return HTTP 403.
+* **NFR-SEC-03 (Tenant Isolation):** Every database query involving inventory, sales, prescriptions, or patients must filter strictly by `pharmacy_id`. Cross-pharmacy access attempts must be rejected with HTTP 403.
 
 ### 4.2 Concurrency & Transaction Safety
 * **NFR-CON-01 (Optimistic Locking):** All inventory batch records must feature a `@Version` attribute to prevent double-dispensing during concurrent transactions.
-* **NFR-CON-02 (ACID Guarantee):** Sales transactions, stock deductions, and ledger entries must execute within Spring `@Transactional` boundaries. If any step fails, all mutations must roll back completely.
+* **NFR-CON-02 (ACID Guarantee):** Sales transactions, stock deductions, and ledger entries must execute within PostgreSQL transactions managed by the backend. If any step fails, all mutations must roll back completely.
 
 ### 4.3 Performance & Availability
 * **NFR-PER-01:** Health check and liveness endpoints (`/api/v1/health`) must respond within 50ms.
 * **NFR-PER-02:** Sales eligibility validation must complete within 200ms under standard operational load.
-* **NFR-PER-03:** The database connection pool (HikariCP) must be sized appropriately (default 15 connections) with automated leak detection.
+* **NFR-PER-03:** The Node.js PostgreSQL connection pool must be sized appropriately for deployment load and release connections reliably.
 
 ### 4.4 Auditability & Compliance
 * **NFR-AUD-01:** Every state modification (user creation, recall quarantine, prescription verification, stock adjustment) must generate an immutable entry in the `audit_logs` table containing timestamp, user identity, pharmacy identity, IP address, previous value, and new value.
